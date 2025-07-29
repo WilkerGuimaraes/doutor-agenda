@@ -2,11 +2,13 @@ import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 
 import { db } from '@/db'
+import * as schema from '@/db/schema'
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: 'pg',
-    usePlural: true,
+    usePlural: false,
+    schema,
   }),
   user: {
     modelName: 'usersTable',
@@ -18,6 +20,9 @@ export const auth = betterAuth({
     modelName: 'accountsTable',
   },
   verification: {
-    modelName: 'veridicationsTable',
+    modelName: 'verificationsTable',
+  },
+  emailAndPassword: {
+    enabled: true,
   },
 })
