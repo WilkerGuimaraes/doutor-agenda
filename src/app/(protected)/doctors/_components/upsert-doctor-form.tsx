@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAction } from 'next-safe-action/hooks'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { NumericFormat } from 'react-number-format'
 import { toast } from 'sonner'
@@ -70,11 +71,16 @@ const upsertFormSchema = z
 type UpsertFormSchema = z.infer<typeof upsertFormSchema>
 
 interface UpsertDoctorFormProps {
+  isOpen: boolean
   doctor?: typeof doctorsTable.$inferSelect
   onSuccess?: () => void
 }
 
-const UpsertDoctorForm = ({ doctor, onSuccess }: UpsertDoctorFormProps) => {
+const UpsertDoctorForm = ({
+  isOpen,
+  doctor,
+  onSuccess,
+}: UpsertDoctorFormProps) => {
   const form = useForm<UpsertFormSchema>({
     shouldUnregister: true,
     resolver: zodResolver(upsertFormSchema),
@@ -90,6 +96,22 @@ const UpsertDoctorForm = ({ doctor, onSuccess }: UpsertDoctorFormProps) => {
       availableToTime: doctor?.availableToTime ?? '',
     },
   })
+
+  useEffect(() => {
+    if (isOpen) {
+      form.reset({
+        name: doctor?.name ?? '',
+        speciality: doctor?.speciality ?? '',
+        appointmentPrice: doctor?.appointmentPriceInCents
+          ? doctor.appointmentPriceInCents / 100
+          : 0,
+        availableFromWeekDay: doctor?.availableFromWeekDay.toString() ?? '1',
+        availableToWeekDay: doctor?.availableToWeekDay.toString() ?? '5',
+        availableFromTime: doctor?.availableFromTime ?? '',
+        availableToTime: doctor?.availableToTime ?? '',
+      })
+    }
+  }, [isOpen, form, doctor])
 
   const upsertDoctorAction = useAction(upsertDoctor, {
     onSuccess: () => {
